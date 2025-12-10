@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Microbiology Ultimate Reviewer</title>
+    <style>
+        :root {
+            --primary-green: #2ecc71;
+            --dark-green: #27ae60;
+            --light-green: #eafaf1;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.95); /* Slightly more opaque for better readability */
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --wrong-red: #e74c3c;
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
+        }
+
+        body {
+            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        /* Glassmorphism Container */
+        .app-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 800px;
+            /* Changed to allow scrolling */
+            height: 85vh; 
+            overflow-y: auto; 
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            /* Smooth scrolling for iOS */
+            -webkit-overflow-scrolling: touch; 
+        }
+
+        /* Scrollbar Styling */
+        .app-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .app-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        .app-container::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+        .app-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.2);
+        }
+
+        /* Header */
+        header {
+            padding: 20px 30px;
+            background: rgba(255, 255, 255, 0.8); /* More opaque header */
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: var(--dark-green);
+            font-weight: 700;
+        }
+
+        .live-stats {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-light);
+            display: none; 
+        }
+
+        .live-stats span {
+            color: var(--dark-green);
+            font-weight: 800;
+        }
+
+        /* Views */
+        .view {
+            padding: 30px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            display: none; 
+            /* Added padding-bottom to ensure content isn't cut off at bottom */
+            padding-bottom: 50px; 
+        }
+
+        .view.active {
+            display: flex;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Menu View */
+        .menu-grid {
+            display: grid;
+            /* Improved grid for responsiveness */
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .topic-btn {
+            background: var(--white);
+            border: none;
+            padding: 25px; /* Larger touch target */
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .topic-btn:active {
+            transform: scale(0.98);
+        }
+
+        .topic-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.2);
+            border-left: 5px solid var(--primary-green);
+        }
+
+        .topic-btn h3 {
+            font-size: 1.15rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .topic-btn p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+
+        /* Quiz View */
+        .quit-btn {
+            background: transparent;
+            border: 1px solid var(--text-light);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+            align-self: flex-start;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .quit-btn:hover {
+            background: var(--wrong-red);
+            color: white;
+            border-color: var(--wrong-red);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-green);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px; /* More space between options */
+        }
+
+        .option-btn {
+            padding: 20px; /* Larger touch area for fingers */
+            border: 2px solid transparent;
+            background: var(--white);
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-dark);
+            text-align: left;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            line-height: 1.4;
+        }
+
+        .option-btn:active {
+            transform: scale(0.99);
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background: var(--light-green);
+            border-color: var(--primary-green);
+        }
+
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .option-btn.wrong {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .option-btn.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .feedback-area {
+            margin-top: 30px;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column; /* Stack on mobile usually better */
+            gap: 15px;
+            align-items: center;
+            text-align: center;
+            padding-bottom: 20px;
+        }
+
+        .feedback-text {
+            font-weight: 700;
+            font-size: 1.2rem;
+            min-height: 1.5em;
+        }
+
+        .next-btn {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 15px 40px; /* Big easy button */
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+            transition: transform 0.2s;
+            display: none; 
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .next-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Results View */
+        .results-content {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            background: var(--white);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 6px solid var(--primary-green);
+        }
+
+        .score-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--dark-green);
+        }
+
+        .score-label {
+            font-size: 1rem;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .home-btn {
+            background: var(--text-dark);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 300px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .home-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* --- MOBILE OPTIMIZATIONS --- */
+        @media (max-width: 768px) {
+            body {
+                padding: 0; /* Full screen on mobile */
+                align-items: flex-start; /* Start from top */
+            }
+
+            .app-container {
+                height: 100vh; /* Full viewport height */
+                max-width: 100%;
+                border-radius: 0;
+                border: none;
+                background: rgba(255, 255, 255, 0.98); /* Less transparency for readability */
+            }
+
+            header {
+                padding: 15px 20px;
+            }
+
+            .view {
+                padding: 20px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr; /* Single column for safety */
+            }
+
+            h1 { font-size: 1.3rem; }
+            
+            .question-text { 
+                font-size: 1.2rem; 
+            }
+            
+            .option-btn {
+                padding: 18px;
+                font-size: 1rem;
+            }
+            
+            .next-btn, .home-btn {
+                width: 100%; /* Full width buttons for ease of thumb reach */
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div id="header-title">MicroBio Quiz</div>
+        <div class="live-stats" id="live-stats">
+            Score: <span id="current-score">0</span> / <span id="total-qs">50</span>
+        </div>
+    </header>
+
+    <div class="view active" id="menu-view">
+        <h2 style="margin-bottom: 10px;">Select a Topic</h2>
+        <p style="color: var(--text-light); margin-bottom: 20px;">Choose a module to start your review session.</p>
+        <div class="menu-grid" id="menu-grid">
+            </div>
+    </div>
+
+    <div class="view" id="quiz-view">
+        <!-- ADDED: Button to go back to home -->
+        <button class="quit-btn" onclick="goHome()">← Exit to Menu</button>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="question-text" id="question-text">
+            Loading question...
+        </div>
+        <div class="options-list" id="options-list">
+            </div>
+        <div class="feedback-area">
+            <div class="feedback-text" id="feedback-text"></div>
+            <button class="next-btn" id="next-btn">Next Question ➔</button>
+        </div>
+    </div>
+
+    <div class="view" id="results-view">
+        <div class="results-content">
+            <h2 style="color: var(--dark-green); margin-bottom: 20px;">Session Complete!</h2>
+            <div class="score-circle">
+                <div class="score-number" id="final-score">45</div>
+                <div class="score-label">Points</div>
+            </div>
+            <p id="result-message" style="margin-bottom: 30px; font-size: 1.1rem; color: var(--text-light);"></p>
+            <button class="home-btn" onclick="goHome()">Back to Menu</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DATA ---
+    const quizTopics = [
+        {
+            id: 'immunity',
+            title: 'Innate & Adaptive Immunity',
+            desc: 'Physical barriers, Phagocytosis, Antibodies, B/T Cells.',
+            questions: [
+                { q: "Which of the following is considered a physical factor in the first line of defense?", o: ["Lysozyme", "Gastric juice", "Skin", "Complement proteins"], a: 2 },
+                { q: "The 'ciliary escalator' functions by moving microbes:", o: ["Down into the stomach", "Up toward the throat", "Into the blood", "Into the lymph nodes"], a: 1 },
+                { q: "Which enzyme found in tears and saliva breaks down bacterial cell walls?", o: ["Amylase", "Lysozyme", "Penicillinase", "Lipase"], a: 1 },
+                { q: "Which white blood cell is the first to arrive at the site of an infection?", o: ["Basophil", "Eosinophil", "Neutrophil", "Macrophage"], a: 2 },
+                { q: "The process by which phagocytes exit blood vessels to enter tissues is called:", o: ["Margination", "Diapedesis", "Opsonization", "Agglutination"], a: 1 },
+                { q: "Which of the following is NOT a sign of inflammation?", o: ["Redness", "Pain", "Swelling", "Low body temperature"], a: 3 },
+                { q: "The complement protein C3b enhances phagocytosis through a process known as:", o: ["Cytolysis", "Opsonization", "Inflammation", "Neutralization"], a: 1 },
+                { q: "Interferons are specific proteins produced by cells in response to:", o: ["Bacterial infection", "Viral infection", "Fungal infection", "Parasitic infection"], a: 1 },
+                { q: "Which outcome is caused by the Membrane Attack Complex (MAC)?", o: ["Opsonization", "Inflammation", "Cytolysis", "Agglutination"], a: 2 },
+                { q: "Which of the following is an effect of fever?", o: ["Increases iron availability for bacteria", "Slows down tissue repair", "Inhibits bacterial growth", "Decreases T cell production"], a: 2 },
+                { q: "Adaptive immunity differs from innate immunity because adaptive immunity:", o: ["Is present at birth", "Has memory and specificity", "Involves only physical barriers", "Is non-specific"], a: 1 },
+                { q: "Humoral immunity is primarily mediated by:", o: ["T cells", "B cells and antibodies", "Macrophages", "Natural Killer cells"], a: 1 },
+                { q: "Cellular immunity is primarily mediated by:", o: ["T cells", "B cells", "Antibodies", "Neutrophils"], a: 0 },
+                { q: "The specific region on an antigen that an antibody interacts with is called the:", o: ["Hapten", "Epitope", "Fc region", "Constant region"], a: 1 },
+                { q: "Which antibody class is the most abundant in serum and can cross the placenta?", o: ["IgM", "IgA", "IgG", "IgE"], a: 2 },
+                { q: "Which antibody is the first to be produced in response to an initial infection?", o: ["IgG", "IgM", "IgA", "IgD"], a: 1 },
+                { q: "Which antibody is found in secretions like breast milk, saliva, and tears?", o: ["IgM", "IgG", "IgA", "IgE"], a: 2 },
+                { q: "IgE antibodies are primarily involved in:", o: ["Agglutination", "Allergic reactions and parasitic infections", "Crossing the placenta", "Mucosal protection"], a: 1 },
+                { q: "Plasma cells are activated B cells that secrete:", o: ["Cytokines", "Antigens", "Antibodies", "Perforin"], a: 2 },
+                { q: "Which molecule is found on the surface of all nucleated cells and identifies 'self'?", o: ["MHC Class I", "MHC Class II", "CD4", "CD8"], a: 0 },
+                { q: "CD4+ T cells are also known as:", o: ["Cytotoxic T cells", "Helper T cells", "Plasma cells", "Natural Killer cells"], a: 1 },
+                { q: "CD8+ T cells recognize antigens presented on:", o: ["MHC Class I", "MHC Class II", "Antibodies", "B cell receptors"], a: 0 },
+                { q: "Which chemical is released by Cytotoxic T cells to induce apoptosis in infected cells?", o: ["Histamine", "Granzymes", "Lysozyme", "Interleukin-1"], a: 1 },
+                { q: "A person who recovers from measles and becomes immune has:", o: ["Naturally acquired active immunity", "Naturally acquired passive immunity", "Artificially acquired active immunity", "Artificially acquired passive immunity"], a: 0 },
+                { q: "Antibodies transferred from mother to fetus via the placenta provide:", o: ["Naturally acquired active immunity", "Naturally acquired passive immunity", "Artificially acquired active immunity", "Artificially acquired passive immunity"], a: 1 },
+                { q: "Vaccination results in:", o: ["Naturally acquired active immunity", "Naturally acquired passive immunity", "Artificially acquired active immunity", "Artificially acquired passive immunity"], a: 2 },
+                { q: "An injection of rabies immunoglobulin (antitoxin) to treat a dog bite is an example of:", o: ["Naturally acquired active immunity", "Artificially acquired active immunity", "Artificially acquired passive immunity", "Innate immunity"], a: 2 },
+                { q: "Which cells are responsible for the rapid/strong secondary immune response?", o: ["Plasma cells", "Memory cells", "Macrophages", "Neutrophils"], a: 1 },
+                { q: "The process where antibodies clump antigens together to make them easier to phagocytize is:", o: ["Neutralization", "Opsonization", "Agglutination", "ADCC"], a: 2 },
+                { q: "Antigen-Presenting Cells (APCs) include all EXCEPT:", o: ["Dendritic cells", "Macrophages", "B cells", "Neutrophils"], a: 3 },
+                { q: "T Helper cells (CD4) bind to antigens presented on:", o: ["MHC Class I", "MHC Class II", "CD8 receptors", "Pathogen surfaces directly"], a: 1 },
+                { q: "What is the function of the 'variable region' of an antibody?", o: ["Binding to immune cells", "Binding to the specific antigen", "Activating complement", "Crossing the placenta"], a: 1 },
+                { q: "Low pH of the skin is a factor of:", o: ["Chemical defense", "Physical defense", "Adaptive immunity", "Cellular immunity"], a: 0 },
+                { q: "The 'Membrane Attack Complex' (MAC) is effective against:", o: ["Gram-positive bacteria", "Gram-negative bacteria", "Viruses", "Prions"], a: 1 },
+                { q: "Which cytokine causes the hypothalamus to reset the body's thermostat to a higher temperature?", o: ["Interleukin-1", "Interferon-alpha", "Histamine", "Perforin"], a: 0 },
+                { q: "Eosinophils are most active against:", o: ["Viruses", "Bacteria", "Parasitic worms (helminths)", "Fungi"], a: 2 },
+                { q: "Which of the following is NOT a result of antibody binding?", o: ["Agglutination", "Neutralization", "Opsonization", "Direct digestion of the antigen"], a: 3 },
+                { q: "Which cell type matures in the Thymus?", o: ["B Cell", "T Cell", "Macrophage", "Neutrophil"], a: 1 },
+                { q: "Which cell type matures in the Red Bone Marrow?", o: ["T Cell", "B Cell", "Both B and T Cells", "Neither"], a: 1 },
+                { q: "What is 'Clonal Selection'?", o: ["The body selecting which pathogens to kill", "The proliferation of specific B or T cells that bind an antigen", "The production of vaccines", "The process of phagocytosis"], a: 1 },
+                { q: "Which substance prevents viral replication in neighboring cells?", o: ["Complement", "Interferon", "Histamine", "Leukocidin"], a: 1 },
+                { q: "Toll-like receptors (TLRs) on phagocytes bind to:", o: ["PAMPs", "Antibodies", "MHC molecules", "Cytokines"], a: 0 },
+                { q: "A 'titer' is a measure of:", o: ["Antigen concentration", "Antibody level in serum", "White blood cell count", "Bacterial load"], a: 1 },
+                { q: "Which type of vaccine uses a weakened but living microbe?", o: ["Inactivated", "Subunit", "Live attenuated", "Toxoid"], a: 2 },
+                { q: "Herd immunity occurs when:", o: ["Everyone in a population is vaccinated", "A high percentage of the population is immune, protecting the susceptible", "Antibiotics are used widely", "Animals transmit diseases to humans"], a: 1 },
+                { q: "Adjuvants are added to vaccines to:", o: ["Kill the virus", "Enhance the immune response", "Preserve the vaccine", "Prevent pain"], a: 1 },
+                { q: "Which hypersensitivity reaction involves IgE and histamine release?", o: ["Type I (Anaphylactic)", "Type II (Cytotoxic)", "Type III (Immune Complex)", "Type IV (Delayed)"], a: 0 },
+                { q: "Hemolytic Disease of the Newborn (HDN) results from:", o: ["Rh+ mom and Rh- fetus", "Rh- mom and Rh+ fetus", "ABO incompatibility", "IgE reactions"], a: 1 },
+                { q: "The Tuberculin skin test is an example of:", o: ["Type I hypersensitivity", "Type IV (Delayed) hypersensitivity", "Autoimmunity", "Immunodeficiency"], a: 1 },
+                { q: "Which cells are the primary target of HIV?", o: ["B Cells", "CD8+ T Cells", "CD4+ T Helper Cells", "Neutrophils"], a: 2 }
+            ]
+        },
+        {
+            id: 'skin_eyes',
+            title: 'Diseases of Skin & Eyes',
+            desc: 'Staph, Strep, Acne, Viral Rashes, Fungal infections.',
+            questions: [
+                { q: "Which bacterium is a coagulase-positive, Gram-positive coccus often found in the nose?", o: ["Staphylococcus epidermidis", "Staphylococcus aureus", "Streptococcus pyogenes", "Micrococcus luteus"], a: 1 },
+                { q: "Which enzyme clots fibrin in the blood, protecting the bacterium from phagocytosis?", o: ["Kinase", "Hyaluronidase", "Coagulase", "Lipase"], a: 2 },
+                { q: "A fluid-filled vesicle larger than 1 cm is called a:", o: ["Macule", "Papule", "Bulla", "Pustule"], a: 2 },
+                { q: "Which organism is the primary cause of 'swimmer's ear' (Otitis Externa)?", o: ["Staphylococcus aureus", "Pseudomonas aeruginosa", "Streptococcus pyogenes", "Candida albicans"], a: 1 },
+                { q: "Which disease is characterized by the peeling off of skin in sheets?", o: ["Impetigo", "Erysipelas", "Scalded Skin Syndrome", "Toxic Shock Syndrome"], a: 2 },
+                { q: "The causative agent of acne is:", o: ["Staphylococcus aureus", "Cutibacterium (Propionibacterium) acnes", "Streptococcus pyogenes", "Pseudomonas aeruginosa"], a: 1 },
+                { q: "Warts are caused by:", o: ["Poxvirus", "Herpesvirus", "Papillomavirus", "Adenovirus"], a: 2 },
+                { q: "Which of the following is NOT caused by a Herpesvirus?", o: ["Chickenpox", "Shingles", "Cold sores", "Smallpox"], a: 3 },
+                { q: "Smallpox is caused by the:", o: ["Varicella-zoster virus", "Variola virus", "Herpes simplex virus", "Rubeola virus"], a: 1 },
+                { q: "Shingles is a reactivation of the latent virus that causes:", o: ["Smallpox", "Measles", "Chickenpox", "Rubella"], a: 2 },
+                { q: "Koplik's spots in the mouth are a diagnostic sign of:", o: ["Rubella", "Measles (Rubeola)", "Chickenpox", "Mumps"], a: 1 },
+                { q: "Congenital Rubella Syndrome is most dangerous when infection occurs during:", o: ["The first trimester of pregnancy", "The third trimester", "Childhood", "Old age"], a: 0 },
+                { q: "Ringworm is caused by a:", o: ["Worm", "Bacterium", "Fungus", "Virus"], a: 2 },
+                { q: "Thrush and vaginitis are commonly caused by:", o: ["Tinea capitis", "Candida albicans", "Staphylococcus aureus", "Pseudomonas aeruginosa"], a: 1 },
+                { q: "Which bacterium causes 'flesh-eating disease' (Necrotizing Fasciitis)?", o: ["Staphylococcus aureus", "Streptococcus pyogenes (Group A Strep)", "Pseudomonas aeruginosa", "Clostridium perfringens"], a: 1 },
+                { q: "The leading cause of preventable blindness worldwide is:", o: ["Ophthalmia neonatorum", "Trachoma", "Conjunctivitis", "Herpetic keratitis"], a: 1 },
+                { q: "Trachoma is caused by:", o: ["Neisseria gonorrhoeae", "Chlamydia trachomatis", "Staphylococcus aureus", "Haemophilus influenzae"], a: 1 },
+                { q: "Ophthalmia neonatorum is acquired by an infant during passage through the birth canal and is often caused by:", o: ["Neisseria gonorrhoeae", "Chlamydia trachomatis", "Staphylococcus aureus", "Both A and B"], a: 0 },
+                { q: "Which pigment produced by Pseudomonas aeruginosa gives pus a blue-green color?", o: ["Pyocyanin", "Melanin", "Carotene", "Hemoglobin"], a: 0 },
+                { q: "Scabies is caused by:", o: ["A fungus", "A mite (Sarcoptes scabiei)", "A louse", "A bacterium"], a: 1 },
+                { q: "Which is a Macular rash?", o: ["Raised fluid-filled lesion", "Flat, red lesion", "Pus-filled lesion", "Deep ulcer"], a: 1 },
+                { q: "Buruli ulcer is caused by:", o: ["Mycobacterium ulcerans", "Mycobacterium tuberculosis", "Mycobacterium leprae", "Staphylococcus aureus"], a: 0 },
+                { q: "The M protein is a virulence factor for:", o: ["Staphylococcus aureus", "Streptococcus pyogenes", "Pseudomonas aeruginosa", "Candida albicans"], a: 1 },
+                { q: "Which condition is associated with highly absorbent tampons?", o: ["Scalded Skin Syndrome", "Toxic Shock Syndrome", "Impetigo", "Folliculitis"], a: 1 },
+                { q: "Sporotrichosis is also known as:", o: ["Rose gardener’s disease", "Athlete’s foot", "Jock itch", "Ringworm"], a: 0 },
+                { q: "Which of the following is effective against Propionibacterium acnes?", o: ["Penicillin", "Benzoyl peroxide", "Acyclovir", "Amphotericin B"], a: 1 },
+                { q: "A sty is an infection of:", o: ["The conjunctiva", "An eyelash follicle", "The cornea", "The optic nerve"], a: 1 },
+                { q: "Fifth Disease (Erythema Infectiosum) is caused by:", o: ["Parvovirus B19", "HHV-6", "Measles virus", "Rubella virus"], a: 0 },
+                { q: "Roseola is common in young children and caused by:", o: ["HHV-6 and HHV-7", "Measles virus", "Rubella virus", "Parvovirus B19"], a: 0 },
+                { q: "Pediculus humanus capitis is the scientific name for:", o: ["Body louse", "Head louse", "Scabies mite", "Flea"], a: 1 },
+                { q: "Dermatophytes are fungi that digest:", o: ["Sebum", "Keratin", "Collagen", "Fibrin"], a: 1 },
+                { q: "Which of the following is NOT a characteristic of Group A Beta-hemolytic Streptococci?", o: ["Gram-positive", "Produce Streptolysins", "Coagulase-positive", "Sensitive to Bacitracin"], a: 2 },
+                { q: "Herpetic Keratitis is an infection of the:", o: ["Skin", "Cornea", "Retina", "Eyelid"], a: 1 },
+                { q: "Which region is the most common site for Staphylococcus skin infections?", o: ["Epidermis only", "Hair follicle", "Sweat gland", "Subcutaneous fat"], a: 1 },
+                { q: "The MMR vaccine protects against:", o: ["Measles, Meningitis, Rubella", "Measles, Mumps, Rubella", "Malaria, Mumps, Rabies", "Measles, Mumps, Roseola"], a: 1 },
+                { q: "Exfoliative toxin is responsible for:", o: ["Toxic Shock Syndrome", "Scalded Skin Syndrome", "Necrotizing Fasciitis", "Impetigo"], a: 1 },
+                { q: "Tinea pedis affects the:", o: ["Head", "Groin", "Feet", "Nails"], a: 2 },
+                { q: "Acanthamoeba keratitis is often associated with:", o: ["Swimming in oceans", "Wearing contact lenses", "Eating raw meat", "Arthropod bites"], a: 1 },
+                { q: "The 'German Measles' is:", o: ["Rubeola", "Rubella", "Roseola", "Variola"], a: 1 },
+                { q: "Which of the following is a subcutaneous mycosis?", o: ["Ringworm", "Sporotrichosis", "Candidiasis", "Athlete's foot"], a: 1 },
+                { q: "Which organism causes dandruff?", o: ["Malassezia furfur", "Candida albicans", "Trichophyton", "Staphylococcus epidermidis"], a: 0 },
+                { q: "A carbuncle is:", o: ["A single infected follicle", "An infection of the eyelash", "A large, deep inflammation from aggregated furuncles", "A flat red rash"], a: 2 },
+                { q: "Why are burns so susceptible to infection?", o: ["Loss of dermis", "Loss of protective keratin/epidermis", "Increased blood flow", "Low pH"], a: 1 },
+                { q: "Pseudomonas aeruginosa is an opportunistic pathogen often found in:", o: ["Dry environments", "Soil and water (flower vases, mops)", "The human gut", "Animals only"], a: 1 },
+                { q: "Which toxin causes the skin rash in Scarlet Fever?", o: ["Exfoliative toxin", "Erythrogenic toxin", "Endotoxin", "Neurotoxin"], a: 1 },
+                { q: "Hand-Foot-and-Mouth disease is caused by:", o: ["Herpes simplex", "Enteroviruses (Coxsackievirus)", "Papillomavirus", "Adenovirus"], a: 1 },
+                { q: "Which of the following is NOT a treatment for warts?", o: ["Cryotherapy", "Salicylic acid", "Penicillin", "Laser removal"], a: 2 },
+                { q: "A 'slapped-cheek' facial rash is characteristic of:", o: ["Measles", "Fifth Disease", "Roseola", "Rubella"], a: 1 },
+                { q: "Which of the following can cause congenital defects if a woman is infected during pregnancy?", o: ["Rubella virus", "Influenza virus", "Rhinovirus", "Rotavirus"], a: 0 },
+                { q: "Tinea cruris is commonly known as:", o: ["Athlete's foot", "Jock itch", "Ringworm of the scalp", "Ringworm of the nails"], a: 1 }
+            ]
+        },
+        {
+            id: 'nervous',
+            title: 'Nervous System Diseases',
+            desc: 'Meningitis, Tetanus, Rabies, Polio, Prions.',
+            questions: [
+                { q: "The three membranes covering the brain and spinal cord are collectively called the:", o: ["Myelin sheath", "Meninges", "Blood-brain barrier", "Ganglia"], a: 1 },
+                { q: "Which pathogen is the leading cause of bacterial meningitis in adults?", o: ["Haemophilus influenzae", "Streptococcus pneumoniae", "Neisseria meningitidis", "Listeria monocytogenes"], a: 1 },
+                { q: "Which sign is characteristic of Meningococcal Meningitis?", o: ["Bull's-eye rash", "Non-blanching purple rash (petechiae)", "Koplik's spots", "Jaundice"], a: 1 },
+                { q: "The current vaccine for Haemophilus influenzae type b is:", o: ["DTaP", "MMR", "Hib vaccine", "BCG"], a: 2 },
+                { q: "Diagnosis of bacterial meningitis usually involves analyzing:", o: ["Urine", "Blood", "Cerebrospinal Fluid (CSF)", "Saliva"], a: 2 },
+                { q: "Tetanus is caused by:", o: ["Clostridium botulinum", "Clostridium tetani", "Clostridium perfringens", "Bacillus anthracis"], a: 1 },
+                { q: "The neurotoxin 'tetanospasmin' works by:", o: ["Blocking acetylcholine release", "Blocking the relaxation pathway of muscles", "Destroying motor neurons", "Causing brain inflammation"], a: 1 },
+                { q: "A characteristic symptom of Tetanus is:", o: ["Flaccid paralysis", "Opisthotonos (arching back)", "Hydrophobia", "Vision loss"], a: 1 },
+                { q: "Botulism is caused by ingesting a toxin that causes:", o: ["Rigid paralysis", "Flaccid paralysis", "Seizures", "Skin rash"], a: 1 },
+                { q: "Which food is a common source of infant botulism?", o: ["Canned vegetables", "Honey", "Milk", "Eggs"], a: 1 },
+                { q: "Mycobacterium leprae is the causative agent of:", o: ["Tuberculosis", "Leprosy (Hansen's Disease)", "Anthrax", "Lyme disease"], a: 1 },
+                { q: "Mycobacterium leprae preferentially grows in:", o: ["The lungs", "The liver", "Peripheral nerves and cooler body regions", "The brain"], a: 2 },
+                { q: "Which form of leprosy involves disfiguring nodules and severe tissue damage?", o: ["Tuberculoid", "Lepromatous", "Neural", "Latent"], a: 1 },
+                { q: "Polio is transmitted primarily by:", o: ["Respiratory droplets", "The fecal-oral route", "Mosquito bites", "Sexual contact"], a: 1 },
+                { q: "The majority of polio cases result in:", o: ["Paralysis", "Death", "Mild or asymptomatic infection", "Meningitis"], a: 2 },
+                { q: "The Salk vaccine for polio is:", o: ["An inactivated injectable vaccine (IPV)", "A live attenuated oral vaccine (OPV)", "A subunit vaccine", "A toxoid"], a: 0 },
+                { q: "The Sabin vaccine for polio is:", o: ["Inactivated (IPV)", "Live attenuated (OPV)", "Subunit", "Toxoid"], a: 1 },
+                { q: "Rabies is caused by a:", o: ["Rhabdovirus", "Retrovirus", "Coronavirus", "Picornavirus"], a: 0 },
+                { q: "The classic symptom of 'hydrophobia' in rabies is caused by:", o: ["Fear of water", "Painful spasms of swallowing muscles", "Excessive thirst", "Paralysis of the legs"], a: 1 },
+                { q: "Post-exposure prophylaxis (PEP) for rabies includes:", o: ["Antibiotics only", "Vaccine and Immune Globulin (RIG)", "Antivirals", "Isolation only"], a: 1 },
+                { q: "Arboviral Encephalitis is transmitted by:", o: ["Ticks", "Mosquitoes", "Fleas", "Lice"], a: 1 },
+                { q: "Which of the following is an example of a Prion disease?", o: ["Rabies", "Creutzfeldt-Jakob Disease (CJD)", "Polio", "Leprosy"], a: 1 },
+                { q: "Prions are:", o: ["Bacteria", "Viruses", "Infectious proteins", "Fungi"], a: 2 },
+                { q: "Cryptococcal Meningitis is caused by a:", o: ["Bacterium", "Virus", "Fungus (yeast)", "Protozoan"], a: 2 },
+                { q: "Cryptococcus neoformans is typically transmitted by:", o: ["Pigeon droppings", "Dog bites", "Mosquitoes", "Sexual contact"], a: 0 },
+                { q: "African Sleeping Sickness is caused by:", o: ["Trypanosoma brucei", "Plasmodium falciparum", "Toxoplasma gondii", "Leishmania"], a: 0 },
+                { q: "The vector for African Sleeping Sickness is the:", o: ["Mosquito", "Tsetse fly", "Kissing bug", "Tick"], a: 1 },
+                { q: "Primary Amoebic Meningoencephalitis (PAM) is caused by:", o: ["Naegleria fowleri", "Acanthamoeba", "Entamoeba histolytica", "Giardia"], a: 0 },
+                { q: "Naegleria fowleri typically enters the body through the:", o: ["Mouth", "Nose", "Skin", "Eyes"], a: 1 },
+                { q: "Listeriosis is dangerous for pregnant women because it can cause:", o: ["Maternal pneumonia", "Stillbirth or miscarriage", "Congenital blindness", "Limb deformities"], a: 1 },
+                { q: "Listeria monocytogenes is often acquired from:", o: ["Soft cheeses and deli meats", "Canned food", "Honey", "Undercooked eggs"], a: 0 },
+                { q: "Which organism causes 'Lockjaw'?", o: ["Clostridium botulinum", "Clostridium tetani", "Rabies virus", "Neisseria meningitidis"], a: 1 },
+                { q: "The incubation period for Rabies is usually:", o: ["24 hours", "3-5 days", "30-50 days (long)", "1 year"], a: 2 },
+                { q: "West Nile Virus is an example of:", o: ["Bacterial meningitis", "Arboviral encephalitis", "Prion disease", "Fungal infection"], a: 1 },
+                { q: "The 'Blood-Brain Barrier' allows the passage of:", o: ["Bacteria", "Most antibiotics", "Lipid-soluble drugs", "Large proteins"], a: 2 },
+                { q: "Which type of meningitis is generally milder and self-limiting?", o: ["Bacterial meningitis", "Viral (Aseptic) meningitis", "Fungal meningitis", "Tubercular meningitis"], a: 1 },
+                { q: "Neisseria meningitidis is a:", o: ["Gram-positive rod", "Gram-negative diplococcus", "Gram-positive coccus", "Spirochete"], a: 1 },
+                { q: "Which organism produces an endotoxin that causes shock in meningitis cases?", o: ["S. pneumoniae", "N. meningitidis", "H. influenzae", "L. monocytogenes"], a: 1 },
+                { q: "Chronic Wasting Disease (CWD) affects:", o: ["Humans", "Cows", "Deer and elk", "Sheep"], a: 2 },
+                { q: "Kuru is a prion disease associated with:", o: ["Eating contaminated beef", "Cannibalism", "Sheep farming", "Genetic mutation"], a: 1 },
+                { q: "Which microbe is associated with Guillain-Barré syndrome?", o: ["Campylobacter jejuni", "E. coli", "S. aureus", "S. pyogenes"], a: 0 },
+                { q: "Infant botulism often presents as:", o: ["High fever", "Floppy baby syndrome", "Rigid spasms", "Bloody diarrhea"], a: 1 },
+                { q: "What is the mode of action of Botox (Botulinum toxin) in cosmetic use?", o: ["It kills skin cells", "It stimulates collagen", "It relaxes facial muscles by blocking nerve impulses", "It increases blood flow"], a: 2 },
+                { q: "The capsule is a major virulence factor for which meningitis cause?", o: ["Streptococcus pneumoniae", "Haemophilus influenzae", "Neisseria meningitidis", "All of the above"], a: 3 },
+                { q: "A 'lumbar puncture' (spinal tap) is used to collect:", o: ["Blood", "CSF", "Bone marrow", "Lymph"], a: 1 },
+                { q: "Which disease is prevented by the DTaP vaccine?", o: ["Diphtheria, Tetanus, Pertussis", "Dengue, TB, Polio", "Diarrhea, Tetanus, Pneumonia", "Diphtheria, Typhoid, Polio"], a: 0 },
+                { q: "Streptococcus agalactiae (Group B Strep) is a major cause of:", o: ["Elderly", "Newborns", "Teenagers", "Immunocompromised"], a: 1 },
+                { q: "Zika virus can cause which defect in newborns?", o: ["Hydrocephalus", "Microcephaly", "Spina bifida", "Heart defects"], a: 1 },
+                { q: "Leprosy is also transmitted by direct contact with which animal?", o: ["Rats", "Armadillos", "Bats", "Pigs"], a: 1 },
+                { q: "Granulomas in the nervous system caused by Mycobacterium leprae are an attempt by the body to:", o: ["Spread the bacteria", "Wall off the infection", "Produce toxin", "Digest the nerve"], a: 1 }
+            ]
+        },
+        {
+            id: 'cardio',
+            title: 'Cardiovascular & Lymphatic',
+            desc: 'Sepsis, Plague, Lyme, Malaria, Hemorrhagic fevers.',
+            questions: [
+                 { q: "The cardiovascular and lymphatic systems are normally:", o: ["Heavily populated with bacteria", "Colonized by viruses only", "Sterile", "Colonized by fungi"], a: 2 },
+                 { q: "An acute illness due to the presence of pathogens or their toxins in the blood is called:", o: ["Septicemia", "Lymphangitis", "Hypertension", "Anemia"], a: 0 },
+                 { q: "Septic shock differs from Sepsis primarily by the presence of:", o: ["Fever", "Uncontrollable drop in blood pressure", "High white blood cell count", "Skin rash"], a: 1 },
+                 { q: "Gram-negative sepsis is caused by the release of:", o: ["Exotoxins", "Endotoxins (Lipid A)", "Peptidoglycan", "Enzymes"], a: 1 },
+                 { q: "Which bacteria are the most common cause of Gram-positive sepsis?", o: ["Staphylococcus and Streptococcus", "E. coli and Salmonella", "Mycobacterium", "Pseudomonas"], a: 0 },
+                 { q: "Puerperal sepsis (childbirth fever) is traditionally caused by:", o: ["Staphylococcus aureus", "Streptococcus pyogenes", "Pseudomonas aeruginosa", "Candida albicans"], a: 1 },
+                 { q: "Subacute bacterial endocarditis is commonly caused by:", o: ["Alpha-hemolytic streptococci from the mouth", "Staphylococcus aureus", "E. coli", "Clostridium"], a: 0 },
+                 { q: "Acute bacterial endocarditis is a rapid infection of heart valves often caused by:", o: ["Staphylococcus aureus", "Streptococcus mutans", "Listeria", "Viridans streptococci"], a: 0 },
+                 { q: "Rheumatic fever is an autoimmune complication following an infection of:", o: ["Staphylococcus aureus", "Streptococcus pyogenes", "Haemophilus influenzae", "Corynebacterium diphtheriae"], a: 1 },
+                 { q: "The characteristic uncontrolled movements in Rheumatic fever are called:", o: ["Arthritis", "Sydenham's chorea", "Palsy", "Tetanus"], a: 1 },
+                 { q: "Tularemia is also known as:", o: ["Rabbit fever", "Undulant fever", "Breakbone fever", "Woolsorter's disease"], a: 0 },
+                 { q: "Brucellosis is typically transmitted via:", o: ["Mosquito bites", "Unpasteurized milk/dairy and contact with livestock", "Tick bites", "Rat fleas"], a: 1 },
+                 { q: "The causative agent of Anthrax is:", o: ["Bacillus cereus", "Bacillus anthracis", "Clostridium tetani", "Francisella tularensis"], a: 1 },
+                 { q: "The most dangerous form of anthrax is:", o: ["Cutaneous", "Gastrointestinal", "Inhalational (Pulmonary)", "Ocular"], a: 2 },
+                 { q: "Ischemia (loss of blood supply) leads to tissue death called:", o: ["Gangrene", "Abscess", "Pustule", "Edema"], a: 0 },
+                 { q: "Gas gangrene is caused by:", o: ["Clostridium perfringens", "Bacillus anthracis", "Staphylococcus aureus", "Streptococcus pyogenes"], a: 0 },
+                 { q: "Bartonella henselae causes:", o: ["Rat-bite fever", "Cat-scratch disease", "Lyme disease", "Plague"], a: 1 },
+                 { q: "The vector for the Plague (Yersinia pestis) is the:", o: ["Rat flea", "Body louse", "Deer tick", "Mosquito"], a: 0 },
+                 { q: "Swollen lymph nodes characteristic of the plague are called:", o: ["Tubercles", "Gummas", "Buboes", "Chancres"], a: 2 },
+                 { q: "The 'Bull's-eye rash' (Erythema migrans) is a specific sign of:", o: ["Syphilis", "Lyme disease", "Rocky Mountain Spotted Fever", "Ringworm"], a: 1 },
+                 { q: "Lyme disease is caused by the spirochete:", o: ["Treponema pallidum", "Borrelia burgdorferi", "Leptospira interrogans", "Helicobacter pylori"], a: 1 },
+                 { q: "Epidemic Typhus is transmitted by:", o: ["Ticks", "Body lice", "Fleas", "Mites"], a: 1 },
+                 { q: "Rocky Mountain Spotted Fever is caused by:", o: ["Rickettsia rickettsii", "Rickettsia prowazekii", "Rickettsia typhi", "Borrelia burgdorferi"], a: 0 },
+                 { q: "The rash in Rocky Mountain Spotted Fever typically appears on the:", o: ["Trunk only", "Palms and soles", "Face only", "Scalp"], a: 1 },
+                 { q: "Infectious Mononucleosis (Mono) is caused by:", o: ["Cytomegalovirus", "Epstein-Barr Virus (EBV)", "Herpes Simplex Virus", "Varicella Zoster"], a: 1 },
+                 { q: "Cytomegalovirus (CMV) is dangerous primarily for:", o: ["Healthy adults", "Fetuses and immunocompromised patients", "Elderly only", "Children"], a: 1 },
+                 { q: "Yellow Fever is transmitted by:", o: ["Aedes mosquitoes", "Anopheles mosquitoes", "Ticks", "Fleas"], a: 0 },
+                 { q: "Which disease causes severe bone and joint pain, earning the nickname 'Breakbone fever'?", o: ["Malaria", "Dengue", "Yellow Fever", "Typhoid"], a: 1 },
+                 { q: "Severe Dengue is characterized by:", o: ["Hemorrhage and shock", "Paralysis", "Jaundice only", "Chronic arthritis"], a: 0 },
+                 { q: "Ebola and Marburg viruses are:", o: ["Filoviruses", "Retroviruses", "Coronaviruses", "Flaviviruses"], a: 0 },
+                 { q: "The natural reservoir for the Ebola virus is believed to be:", o: ["Monkeys", "Fruit bats", "Rats", "Pigs"], a: 1 },
+                 { q: "Hantavirus Pulmonary Syndrome is transmitted by:", o: ["Mosquitoes", "Inhalation of dried rodent urine/feces", "Tick bites", "Contaminated water"], a: 1 },
+                 { q: "Chagas' Disease (American Trypanosomiasis) is caused by:", o: ["Trypanosoma brucei", "Trypanosoma cruzi", "Plasmodium", "Leishmania"], a: 1 },
+                 { q: "The vector for Chagas' Disease is the:", o: ["Tsetse fly", "Reduviid (Kissing) bug", "Sandfly", "Mosquito"], a: 1 },
+                 { q: "Toxoplasmosis is caused by:", o: ["A bacterium", "A virus", "A protozoan (Toxoplasma gondii)", "A fungus"], a: 2 },
+                 { q: "The primary host of Toxoplasma gondii is the:", o: ["Dog", "Cat", "Rat", "Pig"], a: 1 },
+                 { q: "Malaria is caused by which genus of protozoa?", o: ["Trypanosoma", "Plasmodium", "Entamoeba", "Giardia"], a: 1 },
+                 { q: "The vector for Malaria is the female:", o: ["Aedes mosquito", "Anopheles mosquito", "Culex mosquito", "Tsetse fly"], a: 1 },
+                 { q: "The cyclic fever and chills (paroxysms) in Malaria are caused by:", o: ["Liver damage", "Rupture of red blood cells releasing merozoites", "Mosquito bites", "Toxin production in the gut"], a: 1 },
+                 { q: "The most dangerous species of Malaria is:", o: ["P. vivax", "P. falciparum", "P. malariae", "P. ovale"], a: 1 },
+                 { q: "Leishmaniasis is transmitted by:", o: ["Sandflies", "Ticks", "Mosquitoes", "Fleas"], a: 0 },
+                 { q: "Schistosomiasis is caused by a:", o: ["Tapeworm", "Fluke (Trematode)", "Roundworm", "Protozoan"], a: 1 },
+                 { q: "The intermediate host for Schistosoma is the:", o: ["Mosquito", "Snail", "Pig", "Cow"], a: 1 },
+                 { q: "Swimmer's Itch is a cutaneous allergic reaction to:", o: ["Bacterial toxins", "Cercariae of non-human schistosomes", "Chlorine", "Algae"], a: 1 },
+                 { q: "Which of the following is NOT a viral hemorrhagic fever?", o: ["Ebola", "Yellow Fever", "Lassa Fever", "Tularemia"], a: 3 },
+                 { q: "Burkitt's Lymphoma is associated with which virus?", o: ["HPV", "EBV (Epstein-Barr Virus)", "HIV", "HSV"], a: 1 },
+                 { q: "What is the usual treatment for Gangrene?", o: ["Antivirals", "Surgical removal of tissue and hyperbaric oxygen", "Vaccination", "Blood transfusion"], a: 1 },
+                 { q: "Ehrlichiosis and Anaplasmosis are transmitted by:", o: ["Ticks", "Fleas", "Lice", "Mosquitoes"], a: 0 },
+                 { q: "A 'bull neck' appearance is associated with severe:", o: ["Mumps", "Diphtheria", "Strep throat", "Mono"], a: 1 },
+                 { q: "Group B Streptococci (S. agalactiae) is a major cause of:", o: ["Neonatal sepsis", "Rheumatic fever", "Gangrene", "Plague"], a: 0 }
+            ]
+        },
+        {
+            id: 'respiratory',
+            title: 'Respiratory System Diseases',
+            desc: 'Strep, TB, Flu, Pneumonia, Pertussis.',
+            questions: [
+                { q: "Which part of the respiratory system is normally sterile?", o: ["Nose", "Pharynx", "Lower respiratory tract (lungs)", "Upper respiratory tract"], a: 2 },
+                { q: "Strep throat is caused by:", o: ["Streptococcus pneumoniae", "Streptococcus pyogenes", "Staphylococcus aureus", "Haemophilus influenzae"], a: 1 },
+                { q: "Which disease is characterized by a 'strawberry tongue' and a pinkish skin rash?", o: ["Diphtheria", "Scarlet Fever", "Pertussis", "Measles"], a: 1 },
+                { q: "The 'pseudomembrane' in Diphtheria is composed of:", o: ["Fibrin, dead tissue, and bacteria", "Mucus only", "Blood clots", "Pus"], a: 0 },
+                { q: "Cutaneous diphtheria manifests as:", o: ["A rash", "Slow-healing skin ulcers", "Boils", "Warts"], a: 1 },
+                { q: "Otitis media is an infection of the:", o: ["External ear", "Middle ear", "Inner ear", "Sinuses"], a: 1 },
+                { q: "The most common cause of the common cold is:", o: ["Coronavirus", "Rhinovirus", "Adenovirus", "Influenza virus"], a: 1 },
+                { q: "Why is there no vaccine for the common cold?", o: ["The virus is too deadly", "There are too many serotypes/strains", "It is a bacterial infection", "Antibiotics work better"], a: 1 },
+                { q: "Pertussis is caused by:", o: ["Bordetella pertussis", "Mycobacterium tuberculosis", "Streptococcus pneumoniae", "Legionella pneumophila"], a: 0 },
+                { q: "The violent coughing stage of Pertussis is called the:", o: ["Catarrhal stage", "Paroxysmal stage", "Convalescent stage", "Incubation stage"], a: 1 },
+                { q: "The organism that causes Tuberculosis is:", o: ["An acid-fast rod", "A Gram-positive coccus", "A Gram-negative rod", "A fungus"], a: 0 },
+                { q: "A calcified lesion in the lung seen on X-ray in TB patients is called a:", o: ["Gumma", "Ghon complex", "Chancre", "Bubo"], a: 1 },
+                { q: "The BCG vaccine is used to prevent:", o: ["Botulism", "Tuberculosis", "Bronchitis", "Pneumonia"], a: 1 },
+                { q: "A positive Tuberculin skin test indicates:", o: ["Active disease only", "Past or current infection, or vaccination", "Immunity to flu", "Susceptibility to TB"], a: 1 },
+                { q: "Typical pneumonia is caused by:", o: ["Streptococcus pneumoniae", "Mycoplasma pneumoniae", "Legionella", "Chlamydophila"], a: 0 },
+                { q: "Streptococcus pneumoniae is a:", o: ["Gram-negative rod", "Gram-positive diplococcus", "Spirochete", "Virus"], a: 1 },
+                { q: "The primary virulence factor of S. pneumoniae is its:", o: ["Toxin", "Capsule", "Flagella", "Spores"], a: 1 },
+                { q: "Walking pneumonia is caused by:", o: ["Streptococcus pneumoniae", "Mycoplasma pneumoniae", "Klebsiella", "Staphylococcus"], a: 1 },
+                { q: "Mycoplasma differs from other bacteria because it:", o: ["Lacks a cell wall", "Has no DNA", "Is a virus", "Is anaerobic"], a: 0 },
+                { q: "Legionellosis is transmitted by:", o: ["Person-to-person contact", "Inhaling aerosols from contaminated water sources", "Drinking water", "Mosquitoes"], a: 1 },
+                { q: "Psittacosis (Ornithosis) is transmitted to humans by:", o: ["Dogs", "Birds", "Rats", "Fish"], a: 1 },
+                { q: "Q Fever is caused by:", o: ["Coxiella burnetii", "Rickettsia", "Chlamydia", "Mycoplasma"], a: 0 },
+                { q: "Melioidosis is rare in the US but common in:", o: ["Europe", "Southeast Asia", "Antarctica", "Canada"], a: 1 },
+                { q: "Respiratory Syncytial Virus (RSV) is most dangerous for:", o: ["Elderly", "Infants", "Teenagers", "Adults"], a: 1 },
+                { q: "The Influenza virus is identified by which protein spikes?", o: ["H and N", "A and B", "M and T", "G and P"], a: 0 },
+                { q: "Antigenic Shift in influenza refers to:", o: ["Minor mutations", "Major genetic changes/recombination", "No change", "Host immunity"], a: 1 },
+                { q: "Antigenic Drift causes:", o: ["Pandemics", "Seasonal flu variations", "Complete immunity", "Sterility"], a: 1 },
+                { q: "Histoplasmosis resembles TB but is caused by a:", o: ["Virus", "Fungus", "Protozoan", "Worm"], a: 1 },
+                { q: "Histoplasma capsulatum is associated with:", o: ["Bird and bat droppings", "Rabbit fur", "Tick bites", "Contaminated water"], a: 0 },
+                { q: "Coccidioidomycosis is also known as:", o: ["Valley Fever", "Rocky Mountain Fever", "Jungle Fever", "Swamp Fever"], a: 0 },
+                { q: "Pneumocystis jirovecii pneumonia (PCP) is a defining opportunistic infection for:", o: ["Influenza patients", "AIDS patients", "Diabetic patients", "Malaria patients"], a: 1 },
+                { q: "Which fungal disease is common in the Mississippi/Ohio River valleys?", o: ["Coccidioidomycosis", "Histoplasmosis", "Candidiasis", "Tinea"], a: 1 },
+                { q: "Blastomycosis typically begins in the:", o: ["Skin", "Lungs", "Bones", "Brain"], a: 1 },
+                { q: "The main reservoir for Influenza A is:", o: ["Humans only", "Wild birds", "Pigs only", "Dogs"], a: 1 },
+                { q: "Reye's Syndrome is a complication of Influenza or Chickenpox, often associated with the use of:", o: ["Tylenol", "Aspirin", "Ibuprofen", "Penicillin"], a: 1 },
+                { q: "Which bacterium causes epiglottitis?", o: ["Haemophilus influenzae", "Streptococcus mutans", "E. coli", "Mycobacterium"], a: 0 },
+                { q: "Diagnosis of Strep throat is confirmed by:", o: ["Symptom check only", "Rapid antigen test or throat culture", "X-ray", "Blood test"], a: 1 },
+                { q: "Which toxin is responsible for the symptoms of Pertussis?", o: ["Erythrogenic toxin", "Tracheal cytotoxin", "Exfoliative toxin", "Neurotoxin"], a: 1 },
+                { q: "The DTaP vaccine protects against Diphtheria, Tetanus, and:", o: ["Polio", "Pertussis", "Pneumonia", "Pox"], a: 1 },
+                { q: "What is the transmission route for Legionella?", o: ["Fecal-oral", "Airborne aerosols", "Sexual contact", "Vector-borne"], a: 1 },
+                { q: "Chlamydophila pneumoniae is transmitted by:", o: ["Birds", "Humans (respiratory route)", "Ticks", "Water"], a: 1 },
+                { q: "A positive TB skin test means a hard, raised area called:", o: ["Induration", "Rash", "Ulcer", "Blister"], a: 0 },
+                { q: "The treatment for Tuberculosis involves:", o: ["1 week of penicillin", "6-9 months of multiple antibiotics", "Antivirals", "No treatment"], a: 1 },
+                { q: "The flu vaccine is produced annually because of:", o: ["Antigenic stability", "Antigenic drift", "Cost", "Availability"], a: 1 },
+                { q: "Aspergillus fumigatus causes:", o: ["Viral pneumonia", "Allergic bronchopulmonary aspergillosis", "TB", "Strep throat"], a: 1 },
+                { q: "Which disease is associated with inhalation of soil contaminated with spores in the SW USA?", o: ["Histoplasmosis", "Coccidioidomycosis", "Blastomycosis", "Pertussis"], a: 1 },
+                { q: "Streptococcus pyogenes is:", o: ["Alpha-hemolytic", "Beta-hemolytic", "Gamma-hemolytic", "Non-hemolytic"], a: 1 },
+                { q: "Scarlet fever is a complication of:", o: ["Pertussis", "Strep Pharyngitis", "Diphtheria", "Pneumonia"], a: 1 },
+                { q: "The causative agent of 'Whooping Cough' is a:", o: ["Gram-positive coccus", "Gram-negative coccobacillus", "Spirochete", "Virus"], a: 1 },
+                { q: "Mycobacterium tuberculosis resists phagocytosis due to:", o: ["Its capsule", "Mycolic acids in the cell wall", "M protein", "Exotoxins"], a: 1 }
+            ]
+        },
+        {
+            id: 'digestive',
+            title: 'Digestive System Diseases',
+            desc: 'Cholera, Food Poisoning, Hepatitis, Tapeworms.',
+            questions: [
+                { q: "Most bacteria in the digestive tract are found in the:", o: ["Stomach", "Small intestine", "Large intestine", "Esophagus"], a: 2 },
+                { q: "Dental caries are primarily caused by:", o: ["Streptococcus mutans", "Staphylococcus aureus", "E. coli", "Salmonella"], a: 0 },
+                { q: "The film of bacteria and dextran on teeth is called:", o: ["Tartar", "Plaque", "Caries", "Calculus"], a: 1 },
+                { q: "Gingivitis is the inflammation of the:", o: ["Teeth", "Gums", "Tongue", "Lips"], a: 1 },
+                { q: "Periodontitis involves damage to the:", o: ["Enamel only", "Bone and tissue supporting the teeth", "Stomach lining", "Tonsils"], a: 1 },
+                { q: "An 'Intoxication' differs from an 'Infection' because intoxication:", o: ["Involves living bacteria", "Is caused by ingestion of a pre-formed toxin", "Has a longer incubation period", "Always causes fever"], a: 1 },
+                { q: "Staphylococcal food poisoning is caused by:", o: ["Ingesting bacteria", "Ingesting heat-stable enterotoxin", "A virus", "A fungus"], a: 1 },
+                { q: "Shigellosis is also known as:", o: ["Bacillary Dysentery", "Typhoid", "Cholera", "Gastritis"], a: 0 },
+                { q: "Shigellosis is characterized by:", o: ["Severe bloody diarrhea", "Constipation", "Rash", "Cough"], a: 0 },
+                { q: "Salmonellosis is caused by Salmonella:", o: ["typhi", "enterica", "dysenteriae", "aureus"], a: 1 },
+                { q: "The reservoir for Salmonella typhi is:", o: ["Chickens", "Humans", "Turtles", "Pigs"], a: 1 },
+                { q: "Typhoid fever is a systemic infection that often harbors in the:", o: ["Lungs", "Gallbladder", "Skin", "Brain"], a: 1 },
+                { q: "Cholera is caused by:", o: ["Vibrio cholerae", "E. coli", "Salmonella", "Shigella"], a: 0 },
+                { q: "The classic symptom of Cholera is:", o: ["Bloody stools", "Rice water stools", "High fever", "Vomiting blood"], a: 1 },
+                { q: "Vibrio parahaemolyticus is associated with eating:", o: ["Raw oysters/crustaceans", "Undercooked chicken", "Eggs", "Beef"], a: 0 },
+                { q: "Which E. coli strain causes 'Traveler's Diarrhea'?", o: ["EHEC", "ETEC (Enterotoxigenic)", "EIEC", "EAEC"], a: 1 },
+                { q: "E. coli O157:H7 is an example of:", o: ["ETEC", "EHEC (Enterohemorrhagic)", "EPEC", "Normal flora"], a: 1 },
+                { q: "A serious complication of O157:H7 infection is:", o: ["Pneumonia", "Hemolytic Uremic Syndrome (HUS)", "Blindness", "Arthritis"], a: 1 },
+                { q: "Campylobacter jejuni is the leading cause of:", o: ["Foodborne illness in the US", "Cholera", "Typhoid", "Ulcers"], a: 0 },
+                { q: "Campylobacter is strongly linked to which autoimmune sequelae?", o: ["Rheumatic fever", "Guillain-Barré syndrome", "Lupus", "Arthritis"], a: 1 },
+                { q: "Peptic ulcers are primarily caused by:", o: ["Stress", "Spicy food", "Helicobacter pylori", "Acid overproduction only"], a: 2 },
+                { q: "H. pylori survives in the stomach by producing:", o: ["Acid", "Urease (neutralizes acid)", "Toxin", "Spores"], a: 1 },
+                { q: "Yersinia enterocolitica mimics:", o: ["Appendicitis", "Ulcers", "Heart attack", "Flu"], a: 0 },
+                { q: "Clostridium difficile (C. diff) infection is often precipitated by:", o: ["Eating raw meat", "Extended use of antibiotics", "Viral infection", "Poor hygiene"], a: 1 },
+                { q: "Mumps causes swelling of the:", o: ["Thyroid gland", "Parotid (salivary) glands", "Lymph nodes", "Liver"], a: 1 },
+                { q: "Hepatitis A is transmitted via:", o: ["Blood", "Fecal-oral route", "Sexual contact", "Respiratory droplets"], a: 1 },
+                { q: "Which Hepatitis virus is a DNA virus?", o: ["Hep A", "Hep B", "Hep C", "Hep D"], a: 1 },
+                { q: "Which Hepatitis virus requires coinfection with Hepatitis B?", o: ["Hep A", "Hep D", "Hep C", "Hep E"], a: 1 },
+                { q: "Hepatitis C is known as the 'silent epidemic' because:", o: ["It has no symptoms for years", "It kills instantly", "It is rare", "It affects the ears"], a: 0 },
+                { q: "The most common cause of viral gastroenteritis in children is:", o: ["Norovirus", "Rotavirus", "Adenovirus", "Hepatitis"], a: 1 },
+                { q: "The most common cause of viral gastroenteritis in adults is:", o: ["Rotavirus", "Norovirus", "E. coli", "Salmonella"], a: 1 },
+                { q: "Ergot poisoning comes from a fungus growing on:", o: ["Corn", "Grains/Rye", "Peanuts", "Meat"], a: 1 },
+                { q: "Aflatoxin is a carcinogen produced by Aspergillus growing on:", o: ["Peanuts", "Rye", "Potatoes", "Tomatoes"], a: 0 },
+                { q: "Giardiasis is caused by a protozoan transmitted by:", o: ["Mosquitoes", "Contaminated water (cysts)", "Sexual contact", "Ticks"], a: 1 },
+                { q: "Cryptosporidiosis is dangerous for immunocompromised people and is resistant to:", o: ["Heat", "Chlorine disinfection", "Filtration", "Antibiotics"], a: 1 },
+                { q: "Amoebic dysentery is caused by:", o: ["Entamoeba histolytica", "Giardia lamblia", "E. coli", "Salmonella"], a: 0 },
+                { q: "The beef tapeworm is:", o: ["Taenia solium", "Taenia saginata", "Ascaris", "Trichinella"], a: 1 },
+                { q: "The pork tapeworm is:", o: ["Taenia saginata", "Taenia solium", "Echinococcus", "Necator"], a: 1 },
+                { q: "Neurocysticercosis (larvae in the brain) occurs when humans ingest:", o: ["Tapeworm cysts in meat", "Tapeworm eggs (fecal-oral)", "Adult worms", "Flukes"], a: 1 },
+                { q: "Hydatid disease is caused by Echinococcus granulosus, transmitted by:", o: ["Cats", "Dogs", "Birds", "Fish"], a: 1 },
+                { q: "Pinworms (Enterobius vermicularis) are diagnosed using:", o: ["Blood test", "Scotch tape test", "X-ray", "Urine sample"], a: 1 },
+                { q: "Hookworms enter the body through:", o: ["Ingestion of eggs", "Penetration of skin (usually feet)", "Mosquito bite", "Inhalation"], a: 1 },
+                { q: "Ascariasis is caused by a large roundworm that lives in the:", o: ["Muscles", "Intestine", "Liver", "Brain"], a: 1 },
+                { q: "Trichinellosis is acquired by eating undercooked:", o: ["Beef", "Pork or bear meat", "Fish", "Chicken"], a: 1 },
+                { q: "Trichinella larvae encyst in:", o: ["The intestine", "Muscle tissue", "The liver", "The skin"], a: 1 },
+                { q: "Which organism is a gram-positive, endospore-forming anaerobe that causes food poisoning?", o: ["S. aureus", "C. perfringens", "E. coli", "Salmonella"], a: 1 },
+                { q: "Clostridium botulinum causes food poisoning but is treated as a neurological disease because:", o: ["It affects the stomach", "Its toxin affects the nervous system", "It causes diarrhea", "It is a virus"], a: 1 },
+                { q: "Paneth cells in the small intestine produce:", o: ["Acid", "Lysozyme and defensins", "Insulin", "Bile"], a: 1 },
+                { q: "Biofilms are involved in which oral disease?", o: ["Mumps", "Plaque/Tooth decay", "Oral cancer", "Herpes"], a: 1 },
+                { q: "Cyclospora diarrheal infection is associated with:", o: ["Meat", "Fresh produce (berries/lettuce)", "Milk", "Eggs"], a: 1 }
+            ]
+        },
+        {
+            id: 'urinary_repro',
+            title: 'Urinary & Reproductive',
+            desc: 'UTIs, STIs, Syphilis, HIV, HPV.',
+            questions: [
+                 { q: "Which bacterium is responsible for the vast majority (approx. 75%) of urinary tract infections (cystitis)?", o: ["Staphylococcus saprophyticus", "Escherichia coli", "Pseudomonas aeruginosa", "Proteus mirabilis"], a: 1 },
+                 { q: "Inflammation of the urinary bladder is called:", o: ["Pyelonephritis", "Urethritis", "Cystitis", "Vaginitis"], a: 2 },
+                 { q: "Why are women more prone to UTIs than men?", o: ["Lower pH of urine", "Shorter urethra and proximity to the anus", "Hormonal differences", "Presence of a prostate"], a: 1 },
+                 { q: "Pyelonephritis is a serious infection of the:", o: ["Urethra", "Bladder", "Kidneys", "Ureters"], a: 2 },
+                 { q: "Leptospirosis is typically transmitted to humans through contact with:", o: ["Mosquitoes", "Water contaminated with animal urine", "Sexual contact", "Respiratory droplets"], a: 1 },
+                 { q: "The sexually transmitted disease Gonorrhea is caused by a:", o: ["Gram-positive coccus", "Gram-negative diplococcus", "Spirochete", "Virus"], a: 1 },
+                 { q: "A major complication of untreated gonorrhea in women is:", o: ["Kidney stones", "Pelvic Inflammatory Disease (PID)", "Cervical cancer", "Bladder cancer"], a: 1 },
+                 { q: "Which organism causes Nongonococcal Urethritis (NGU) and is the most common reportable bacterial STI?", o: ["Neisseria gonorrhoeae", "Chlamydia trachomatis", "Treponema pallidum", "Mycoplasma genitalium"], a: 1 },
+                 { q: "Ophthalmia neonatorum (eye infection in newborns) is prevented by treating the eyes with antibiotics to kill:", o: ["E. coli", "Neisseria gonorrhoeae", "Herpes virus", "Candida"], a: 1 },
+                 { q: "Syphilis is caused by the spirochete:", o: ["Borrelia burgdorferi", "Treponema pallidum", "Leptospira interrogans", "Helicobacter pylori"], a: 1 },
+                 { q: "The primary stage of syphilis is characterized by a hard, painless sore called a:", o: ["Gumma", "Chancre", "Rash", "Pustule"], a: 1 },
+                 { q: "The secondary stage of syphilis is characterized by:", o: ["Neurological damage", "A skin rash, particularly on palms and soles", "Heart damage", "No symptoms"], a: 1 },
+                 { q: "Gummas are soft, rubbery lesions characteristic of:", o: ["Primary syphilis", "Secondary syphilis", "Tertiary syphilis", "Latent syphilis"], a: 2 },
+                 { q: "Congenital syphilis occurs when the bacterium crosses the:", o: ["Blood-brain barrier", "Placenta", "Stomach lining", "Skin"], a: 1 },
+                 { q: "Which viral STI causes painful fluid-filled vesicles and remains latent in nerve cells?", o: ["HPV", "Herpes Simplex Virus type 2 (HSV-2)", "HIV", "Cytomegalovirus"], a: 1 },
+                 { q: "There is no cure for Genital Herpes, but outbreaks can be suppressed with:", o: ["Penicillin", "Acyclovir", "Vaccine", "Surgery"], a: 1 },
+                 { q: "Genital Warts (Condyloma acuminata) are caused by:", o: ["Herpes Simplex Virus", "Human Papillomavirus (HPV)", "HIV", "Adenovirus"], a: 1 },
+                 { q: "HPV serotypes 16 and 18 are strongly linked to the development of:", o: ["Ovarian cancer", "Cervical cancer", "Breast cancer", "Liver cancer"], a: 1 },
+                 { q: "Candidiasis (Yeast infection) is caused by the overgrowth of:", o: ["Candida albicans", "Gardnerella vaginalis", "Trichomonas vaginalis", "Lactobacillus"], a: 0 },
+                 { q: "Candida is an opportunistic pathogen that grows when:", o: ["Normal microbiota is suppressed by antibiotics", "The pH becomes too acidic", "Sugar intake is low", "Oxygen is absent"], a: 0 },
+                 { q: "Bacterial Vaginosis (BV) is diagnosed by the presence of 'Clue cells,' which are:", o: ["Bacteria inside white blood cells", "Epithelial cells covered in bacteria", "Red blood cells", "Yeast cells"], a: 1 },
+                 { q: "Trichomoniasis is caused by a:", o: ["Bacterium", "Virus", "Protozoan", "Fungus"], a: 2 },
+                 { q: "The discharge associated with Trichomoniasis is typically:", o: ["Thick and white (cheesy)", "Profuse, greenish-yellow, and foul-smelling", "Bloody", "Clear and watery"], a: 1 },
+                 { q: "Which of the following is part of the normal, protective microbiota of the vagina?", o: ["E. coli", "Lactobacillus", "Staphylococcus aureus", "Pseudomonas"], a: 1 },
+                 { q: "Lactobacillus protects the vagina by producing:", o: ["Basic substances", "Lactic acid (lowering pH)", "Antibiotics", "Insulin"], a: 1 },
+                 { q: "Chancroid is a painful STI caused by:", o: ["Haemophilus ducreyi", "Treponema pallidum", "Chlamydia", "Neisseria"], a: 0 },
+                 { q: "The TORCH panel screens pregnant women for diseases including Toxoplasmosis, Rubella, CMV, Herpes, and:", o: ["Syphilis (Other)", "Strep throat", "Influenza", "Common cold"], a: 0 },
+                 { q: "Lymphogranuloma Venereum (LGV) is a severe form of:", o: ["Syphilis", "Chlamydia", "Gonorrhea", "Herpes"], a: 1 },
+                 { q: "Which STI is currently incurable?", o: ["Gonorrhea", "Syphilis", "Genital Herpes", "Chlamydia"], a: 2 },
+                 { q: "AIDS is defined as the point when CD4+ T cell count drops below:", o: ["1000 cells/ul", "200 cells/ul", "500 cells/ul", "0 cells/ul"], a: 1 },
+                 { q: "HIV attaches to the CD4 receptor and which co-receptor?", o: ["MHC II", "CCR5 or CXCR4", "GP120", "CD8"], a: 1 },
+                 { q: "Transmission of HIV occurs through all EXCEPT:", o: ["Sexual contact", "Blood", "Breast milk", "Mosquito bites"], a: 3 },
+                 { q: "Salpingitis is infection of the:", o: ["Uterus", "Uterine (Fallopian) tubes", "Ovaries", "Vagina"], a: 1 },
+                 { q: "Which organism causes a fishy odor and grey discharge (Vaginosis)?", o: ["Gardnerella vaginalis", "Candida albicans", "E. coli", "T. pallidum"], a: 0 },
+                 { q: "The VDRL test is a screening test for:", o: ["HIV", "Syphilis", "Gonorrhea", "Herpes"], a: 1 },
+                 { q: "Which organism is a spirochete shed in urine that causes kidney failure (Weil's disease)?", o: ["Treponema", "Leptospira", "Borrelia", "Vibrio"], a: 1 },
+                 { q: "Untreated Cystitis can progress to:", o: ["Pyelonephritis", "Salpingitis", "Vaginitis", "Gastritis"], a: 0 },
+                 { q: "Which bacterial STI is becoming increasingly resistant to antibiotics (Superbug)?", o: ["Syphilis", "Gonorrhea", "Chlamydia", "Chancroid"], a: 1 },
+                 { q: "What is the most common cause of orchitis (inflammation of testes) in males?", o: ["Gonorrhea", "Mumps virus", "Chlamydia", "Syphilis"], a: 1 },
+                 { q: "The organism Ureaplasma urealyticum is associated with:", o: ["NGU", "Syphilis", "Herpes", "Warts"], a: 0 },
+                 { q: "Which virus is associated with Kaposi's sarcoma in AIDS patients?", o: ["HHV-8", "HSV-1", "HPV", "EBV"], a: 0 },
+                 { q: "Neonatal herpes is usually acquired:", o: ["In utero", "During birth", "From breast milk", "From blood transfusion"], a: 1 },
+                 { q: "Which phase of Syphilis is non-infectious (except to fetus)?", o: ["Primary", "Secondary", "Latent", "Tertiary"], a: 3 },
+                 { q: "Routine vaccination for HPV (Gardasil) is recommended for:", o: ["Women only", "Men only", "Both boys and girls", "Elderly only"], a: 2 },
+                 { q: "Gummas affect the:", o: ["Skin and mucous membranes only", "Internal organs/bones", "Genitals only", "Eyes only"], a: 1 },
+                 { q: "Which disease is characterized by 'clue cells'?", o: ["Candidiasis", "Bacterial Vaginosis", "Trichomoniasis", "Gonorrhea"], a: 1 },
+                 { q: "Sterile urine is found in the:", o: ["Urethra", "Bladder", "Ureters", "Vagina"], a: 1 },
+                 { q: "In the male reproductive system, which part is typically sterile?", o: ["Urethra", "Testes/Epididymis", "External opening", "Skin"], a: 1 },
+                 { q: "Which of the following is NOT an opportunistic infection in AIDS?", o: ["Pneumocystis pneumonia", "Toxoplasmosis", "Candidiasis", "Strep throat"], a: 3 },
+                 { q: "HAART stands for:", o: ["Highly Active Antiretroviral Therapy", "Human Antibody Response Treatment", "Health Assessment for Retroviruses", "HIV Antibody Rapid Test"], a: 0 }
+            ]
+        },
+        {
+            id: 'env_applied',
+            title: 'Environmental & Applied',
+            desc: 'Cycles, Water treatment, Biotechnology.',
+            questions: [
+                { q: "The study of microorganisms in their natural environment is:", o: ["Industrial microbiology", "Microbial ecology", "Biotechnology", "Pathology"], a: 1 },
+                { q: "The area of soil closely surrounding plant roots where microbial activity is high is called the:", o: ["Rhizosphere", "Biosphere", "Atmosphere", "Lithosphere"], a: 0 },
+                { q: "In the Carbon Cycle, which organisms fix CO2 into organic matter?", o: ["Decomposers", "Photoautotrophs", "Heterotrophs", "Fungi"], a: 1 },
+                { q: "Which process releases CO2 back into the atmosphere?", o: ["Photosynthesis", "Respiration and decomposition", "Fixation", "Reduction"], a: 1 },
+                { q: "Methane is produced by methanogens under which conditions?", o: ["Aerobic", "Anaerobic", "High temperature", "High pressure"], a: 1 },
+                { q: "The conversion of nitrogen gas (N2) into ammonia (NH3) is called:", o: ["Nitrification", "Denitrification", "Nitrogen fixation", "Ammonification"], a: 2 },
+                { q: "Which genus of bacteria fixes nitrogen in a symbiotic relationship with legumes?", o: ["Azotobacter", "Rhizobium", "Nitrosomonas", "Pseudomonas"], a: 1 },
+                { q: "The enzyme responsible for nitrogen fixation is:", o: ["Urease", "Nitrogenase", "Amylase", "Catalase"], a: 1 },
+                { q: "Nitrification is the conversion of:", o: ["Ammonia to Nitrate", "Nitrate to Nitrogen gas", "Nitrogen gas to Ammonia", "Protein to Ammonia"], a: 0 },
+                { q: "Denitrification returns nitrogen to the:", o: ["Soil", "Water", "Atmosphere (as N2 gas)", "Plants"], a: 2 },
+                { q: "Which group of organisms is the primary producer in the ocean?", o: ["Fish", "Phytoplankton", "Whales", "Fungi"], a: 1 },
+                { q: "Eutrophication (algal blooms) is caused by an excess of which nutrients in water?", o: ["Carbon and Hydrogen", "Nitrogen and Phosphorus", "Iron and Zinc", "Oxygen"], a: 1 },
+                { q: "Coliform bacteria are used as 'indicator organisms' to detect:", o: ["Chemical pollution", "Fecal contamination", "Heavy metals", "Radiation"], a: 1 },
+                { q: "A Coliform is defined as a:", o: ["Gram-positive coccus", "Gram-negative, facultative anaerobe, lactose-fermenting rod", "Virus", "Fungus"], a: 1 },
+                { q: "Which step in water treatment removes large floating objects?", o: ["Filtration", "Screening", "Flocculation", "Chlorination"], a: 1 },
+                { q: "The addition of alum to water to cause particles to clump together is called:", o: ["Screening", "Flocculation/Coagulation", "Disinfection", "Filtration"], a: 1 },
+                { q: "The primary purpose of biological wastewater treatment (secondary treatment) is to:", o: ["Remove large sticks", "Reduce the Biological Oxygen Demand (BOD) using microbes", "Kill all viruses", "Remove salt"], a: 1 },
+                { q: "Bioremediation is the use of microbes to:", o: ["Produce food", "Detoxify or degrade pollutants", "Cause disease", "Fix nitrogen"], a: 1 },
+                { q: "Which term describes the addition of specific microbes to a contaminated site to speed up cleanup?", o: ["Bioaugmentation", "Pasteurization", "Fermentation", "Sterilization"], a: 0 },
+                { q: "In food microbiology, 'Commercial Sterilization' is designed to destroy spores of:", o: ["E. coli", "Clostridium botulinum", "Salmonella", "Listeria"], a: 1 },
+                { q: "The '12D treatment' in canning reduces the population of spores by:", o: ["12 bacteria total", "12 logarithmic cycles", "12%", "Half"], a: 1 },
+                { q: "Spoilage of canned foods caused by thermophiles where gas is produced but the can does not swell is:", o: ["Flat sour spoilage", "Thermophilic anaerobic spoilage", "Putrefaction", "Soft rot"], a: 0 },
+                { q: "Pasteurization of milk is used to:", o: ["Sterilize it", "Kill pathogens and reduce spoilage microbes", "Add flavor", "Thicken it"], a: 1 },
+                { q: "Which enzyme is used to make cheese by coagulating milk protein (casein)?", o: ["Rennin", "Amylase", "Lactase", "Lipase"], a: 0 },
+                { q: "Yogurt is produced by the fermentation of milk by:", o: ["S. aureus", "Lactobacillus and Streptococcus thermophilus", "E. coli", "Yeast"], a: 1 },
+                { q: "The holes in Swiss cheese are caused by the production of:", o: ["Oxygen", "Carbon dioxide (CO2)", "Nitrogen", "Methane"], a: 1 },
+                { q: "Which microbe is responsible for the leavening of bread and alcohol in wine?", o: ["Lactobacillus", "Saccharomyces cerevisiae (Yeast)", "Aspergillus", "Penicillium"], a: 1 },
+                { q: "Malting is the process of converting starch in grains to:", o: ["Protein", "Sugars (for fermentation)", "Alcohol", "Acid"], a: 1 },
+                { q: "A 'Primary Metabolite' (like ethanol) is produced during which phase of growth?", o: ["Lag phase", "Log (Trophophase)", "Stationary (Idiophase)", "Death"], a: 1 },
+                { q: "A 'Secondary Metabolite' (like penicillin) is produced during which phase?", o: ["Lag", "Log", "Stationary (Idiophase)", "Death"], a: 2 },
+                { q: "The industrial production of amino acids (e.g., Glutamic acid) uses:", o: ["Corynebacterium glutamicum", "E. coli", "Salmonella", "Staphylococcus"], a: 0 },
+                { q: "Which acid is produced by Aspergillus niger and used in cola drinks?", o: ["Lactic acid", "Citric acid", "Acetic acid", "Sulfuric acid"], a: 1 },
+                { q: "Bt toxin, a natural pesticide, is produced by:", o: ["Bacillus thuringiensis", "Bacillus anthracis", "E. coli", "Pseudomonas"], a: 0 },
+                { q: "The vector used to introduce new genes into plants (like GMO corn) is:", o: ["Agrobacterium tumefaciens", "E. coli", "Thermus aquaticus", "Saccharomyces"], a: 0 },
+                { q: "The polymerase chain reaction (PCR) uses a heat-stable enzyme from:", o: ["E. coli", "Thermus aquaticus (Taq)", "S. aureus", "Yeast"], a: 1 },
+                { q: "Which biofuel is produced by fermenting sugars?", o: ["Hydrogen", "Ethanol", "Uranium", "Coal"], a: 1 },
+                { q: "Biogas is composed primarily of:", o: ["Oxygen", "Methane", "Nitrogen", "Chlorine"], a: 1 },
+                { q: "Which organism produces Penicillin?", o: ["A bacterium", "A mold (Penicillium)", "A yeast", "A virus"], a: 1 },
+                { q: "High-pressure processing (Pascalization) is used to preserve:", o: ["Canned goods", "Fresh foods like guacamole and deli meats", "Dry grains", "Water"], a: 1 },
+                { q: "Irradiation of food involves the use of:", o: ["UV light", "Gamma rays", "Heat", "Chemicals"], a: 1 },
+                { q: "Hazard Analysis and Critical Control Point (HACCP) is a system to:", o: ["Clean water", "Ensure food safety by identifying risks", "Make vaccines", "Treat sewage"], a: 1 },
+                { q: "Nitrogen fixation occurs in the specialized cells of cyanobacteria called:", o: ["Endospores", "Heterocysts", "Chloroplasts", "Akinetes"], a: 1 },
+                { q: "Mycorrhizae are a symbiotic relationship between fungi and:", o: ["Bacteria", "Plant roots", "Algae", "Animals"], a: 1 },
+                { q: "In wine making, sulfur dioxide is added to:", o: ["Add flavor", "Kill unwanted wild yeasts/bacteria", "Increase alcohol", "Color the wine"], a: 1 },
+                { q: "Vinegar is produced when bacteria convert ethanol into:", o: ["Lactic acid", "Acetic acid", "Citric acid", "CO2"], a: 1 },
+                { q: "Single Cell Protein refers to:", o: ["Eating microbes as a protein source", "A specific enzyme", "A toxin", "A vaccine"], a: 0 },
+                { q: "Which biosafety level (BSL) is required for handling Ebola?", o: ["BSL-1", "BSL-2", "BSL-3", "BSL-4"], a: 3 },
+                { q: "Industrial fermentation is carried out in large vessels called:", o: ["Flasks", "Bioreactors", "Autoclaves", "Centrifuges"], a: 1 },
+                { q: "Xanthan gum, used as a thickener, is produced by a:", o: ["Plant", "Bacterium (Xanthomonas)", "Cow", "Fish"], a: 1 },
+                { q: "Why is E. coli often used in biotechnology?", o: ["It is dangerous", "Its genetics are well understood and it grows fast", "It produces methane", "It is a fungus"], a: 1 }
+            ]
+        }
+    ];
+
+    // --- STATE VARIABLES ---
+    let currentTopicIndex = -1;
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+    let hasAnswered = false;
+
+    // --- DOM ELEMENTS ---
+    const menuView = document.getElementById('menu-view');
+    const quizView = document.getElementById('quiz-view');
+    const resultsView = document.getElementById('results-view');
+    const menuGrid = document.getElementById('menu-grid');
+    const headerTitle = document.getElementById('header-title');
+    const liveStats = document.getElementById('live-stats');
+    
+    // Quiz Elements
+    const questionText = document.getElementById('question-text');
+    const optionsList = document.getElementById('options-list');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const currentScoreEl = document.getElementById('current-score');
+    const totalQsEl = document.getElementById('total-qs');
+
+    // --- INITIALIZATION ---
+    function initMenu() {
+        menuGrid.innerHTML = '';
+        quizTopics.forEach((topic, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'topic-btn';
+            btn.innerHTML = `<h3>${topic.title}</h3><p>${topic.desc}</p>`;
+            btn.onclick = () => startQuiz(index);
+            menuGrid.appendChild(btn);
+        });
+    }
+
+    // --- NAVIGATION FUNCTIONS ---
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(viewId).classList.add('active');
+        // Scroll back to top when switching views on mobile
+        document.querySelector('.app-container').scrollTop = 0;
+    }
+
+    function startQuiz(index) {
+        currentTopicIndex = index;
+        currentQuestionIndex = 0;
+        currentScore = 0;
+        hasAnswered = false;
+        
+        // Update Header
+        headerTitle.innerText = quizTopics[index].title;
+        liveStats.style.display = 'block';
+        totalQsEl.innerText = quizTopics[index].questions.length;
+        currentScoreEl.innerText = 0;
+
+        switchView('quiz-view');
+        loadQuestion();
+    }
+
+    function goHome() {
+        headerTitle.innerText = "MicroBio Quiz";
+        liveStats.style.display = 'none';
+        switchView('menu-view');
+    }
+
+    // --- QUIZ LOGIC ---
+    function loadQuestion() {
+        hasAnswered = false;
+        const topic = quizTopics[currentTopicIndex];
+        const qData = topic.questions[currentQuestionIndex];
+
+        // Reset UI
+        feedbackText.innerText = '';
+        nextBtn.style.display = 'none';
+        questionText.innerText = `${currentQuestionIndex + 1}. ${qData.q}`;
+        optionsList.innerHTML = '';
+        
+        // Update Progress
+        const progress = ((currentQuestionIndex) / topic.questions.length) * 100;
+        progressFill.style.width = `${progress}%`;
+
+        // Create Options
+        qData.o.forEach((option, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = option;
+            btn.onclick = () => handleAnswer(i, btn);
+            optionsList.appendChild(btn);
+        });
+    }
+
+    function handleAnswer(selectedIndex, btnElement) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const topic = quizTopics[currentTopicIndex];
+        const qData = topic.questions[currentQuestionIndex];
+        const options = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === qData.a) {
+            // Correct
+            btnElement.classList.add('correct');
+            feedbackText.innerHTML = '<span style="color:var(--dark-green)">Correct!</span>';
+            currentScore++;
+            currentScoreEl.innerText = currentScore;
+        } else {
+            // Wrong
+            btnElement.classList.add('wrong');
+            // Highlight correct one
+            options[qData.a].classList.add('correct');
+            feedbackText.innerHTML = '<span style="color:var(--wrong-red)">Incorrect!</span>';
+        }
+
+        // Disable all options
+        options.forEach(opt => opt.classList.add('disabled'));
+        nextBtn.style.display = 'block';
+        
+        // Auto scroll to bottom to show feedback/next button on small screens
+        setTimeout(() => {
+            const container = document.querySelector('.app-container');
+            container.scrollTo({
+                top: container.scrollHeight,
+                behavior: 'smooth'
+            });
+        }, 100);
+    }
+
+    function nextQuestion() {
+        const topic = quizTopics[currentTopicIndex];
+        
+        if (currentQuestionIndex < topic.questions.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+            // Scroll back to top for new question
+            document.querySelector('.app-container').scrollTop = 0;
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        const topic = quizTopics[currentTopicIndex];
+        document.getElementById('final-score').innerText = currentScore;
+        
+        const percentage = (currentScore / topic.questions.length) * 100;
+        let msg = "";
+        if (percentage >= 90) msg = "Outstanding! You are a Microbiology Master.";
+        else if (percentage >= 70) msg = "Great job! You know your stuff.";
+        else if (percentage >= 50) msg = "Good effort. Keep reviewing!";
+        else msg = "Time to hit the books again.";
+        
+        document.getElementById('result-message').innerText = msg;
+        switchView('results-view');
+    }
+
+    // --- EVENT LISTENERS ---
+    nextBtn.onclick = nextQuestion;
+
+    // Laptop/PC Enter Key Support
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            if (quizView.classList.contains('active') && hasAnswered) {
+                nextQuestion();
+            }
+        }
+    });
+
+    // Start
+    initMenu();
+    switchView('menu-view');
+
+</script>
+
+</body>
+</html>
